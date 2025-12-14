@@ -1,0 +1,14 @@
+{
+    "name": "artem4ikgaming/blog-mvc",
+    "type": "project",
+    "authors": [
+        {
+            "name": "artem4ikgaming",
+            "email": "artem4ikgaming@gmail.com"
+        }
+    ],
+    "require": {
+        "erusev/parsedown": "^1.7",
+        "nesbot/carbon": "^3.11"
+    }
+}
