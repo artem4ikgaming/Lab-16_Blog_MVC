@@ -1,26 +1,54 @@
 <?php
 require_once 'models/Post.php';
-require_once __DIR__ . '/../vendor/autoload.php'; // автозавантаження Composer
 
-class BlogController {
-
-    public function showAllPosts() {
-        $posts = Post::getAll();
-
-        // Пошук
-        $search = isset($_GET['search']) ? trim($_GET['search']) : '';
-        if ($search !== '') {
-            $query = mb_strtolower($search);
-            $posts = array_filter($posts, function($post) use ($query) {
-                return
-                    str_contains(mb_strtolower($post->title), $query) ||
-                    str_contains(mb_strtolower($post->content), $query);
-            });
+class BlogController
+{
+    public function showAllPosts()
+    {
+        // CREATE
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && $_POST['action'] === 'create') {
+            Post::create(trim($_POST['title']), trim($_POST['content']));
+            header('Location: index.php');
+            exit;
         }
 
-        // Пагінація
+        // DELETE
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && $_POST['action'] === 'delete') {
+            Post::delete((int)$_POST['id']);
+            header('Location: index.php');
+            exit;
+        }
+
+        // UPDATE
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && $_POST['action'] === 'update') {
+            Post::update(
+                (int)$_POST['id'],
+                trim($_POST['title']),
+                trim($_POST['content'])
+            );
+            header('Location: index.php');
+            exit;
+        }
+
+        // EDIT VIEW
+        if (isset($_GET['action']) && $_GET['action'] === 'edit') {
+            $post = Post::find((int)$_GET['id']);
+            include 'views/editView.php';
+            return;
+        }
+
+        // LIST
+        $search = isset($_GET['search']) ? trim($_GET['search']) : '';
+
+        if ($search !== '') {
+            $posts = Post::search($search);
+        } else {
+            $posts = Post::getAll();
+        }
+
         $perPage = 3;
         $totalPages = max(1, ceil(count($posts) / $perPage));
+
         $page = isset($_GET['page'])
             ? max(1, min((int)$_GET['page'], $totalPages))
             : 1;
@@ -29,5 +57,7 @@ class BlogController {
         $posts = array_slice($posts, $offset, $perPage);
 
         include 'views/postsView.php';
+
     }
+
 }
